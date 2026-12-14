@@ -1,6 +1,6 @@
 # Internship Finder Agent
 
-A local hackathon app: profile → official career pages → autonomous browser research → eligibility comparison → source-linked results.
+A local hackathon app: profile → public career-listing research → local skill and explicit-constraint comparison → source-linked results.
 
 ## Run on this computer
 
@@ -25,13 +25,15 @@ Never put the key in the browser, exported research, or a Git commit. `.env` is 
 
 ## What makes this an agent?
 
-`agent.mjs` creates a research goal from the candidate profile. TinyFish decides how to navigate the company site, use job-board filters, open postings, compare requirements, and report findings. This is model-driven browser automation, not a hardcoded table. It uses TinyFish's own model; no additional LLM API key is needed.
+`agent.mjs` creates a factual public-listings research goal for each company. TinyFish navigates the company site, uses job-board filters, opens postings and returns published requirements. The candidate's skills, projects, education and graduation year are not sent to TinyFish. The Node server compares the returned facts with the profile locally. This changes the task scope from remote candidate assessment to public-information collection; it does not guarantee provider acceptance or bypass policy checks. No additional LLM API key is needed.
+
+Local matching uses exact skill names with a few aliases (React.js/React, JavaScript/JS, DSA, C/C++), explicit graduation-year lists, fixed start months/durations, and city/India-remote constraints. It does not understand all skill synonyms, evaluate project quality, parse every degree rule, or guarantee full eligibility. Missing and ambiguous details remain unconfirmed.
 
 `server.mjs` manages a queue with at most two company searches at a time and streams progress to the browser. It calls the documented `POST https://agent.tinyfish.ai/v1/automation/run-sse` endpoint with server-side `X-API-Key` authentication. Each company run has a five-minute budget. Twenty companies can take a substantial amount of time. Browser automation is metered; a new click starts a new paid search. Historical results are not replayed as live data.
 
 ## Demo script
 
-“I enter the student's skills, graduation year, location and availability. My agent explores official company career pages, checks individual postings, and flags missing eligibility or schedule information. I can watch its browser, inspect its sources, and export the results. It never applies for me.”
+“I enter the student's skills, graduation year, location and availability. TinyFish collects published facts from official company career pages. My backend compares explicit requirements with the profile locally and flags missing information. I can watch the browser, inspect sources, and export results. It never applies for me.”
 
 Use the pilot first. No matches is a valid outcome. Do not represent unconfirmed forms or expired postings as open opportunities. All 20 company URLs are starting points, not promises of current openings.
 
@@ -39,7 +41,7 @@ Use the pilot first. No matches is a valid outcome. Do not represent unconfirmed
 
 - TinyFish supplies the reasoning and extraction; model errors remain possible. Inspect sources before acting.
 - Openings are a point-in-time snapshot. Missing deadlines are **Not stated**; unclear eligibility is **Unconfirmed**.
-- **Potential match** requires the agent to report explicit schedule support and confirmed eligibility, an open posting, and source/application links. Other candidates are **Needs verification**. Neither label guarantees an offer or eligibility.
+- **Potential match** requires an open posting, explicit graduation-year and schedule support, supported location, local skill overlap without unmatched listed skills, and source/application links. Full degree and other qualifications still need review. Other candidates are **Needs verification**. Neither label guarantees an offer or eligibility.
 - Searches are capped at ten relevant roles per company; the agent must disclose additional results or incomplete coverage.
 - Blocked pages, login walls, expired listings and conflicts are reported. Failed streams are never retried automatically because the remote run may still be executing. Inspect the run link first.
 - Failed terminal events preserve the provider reason; if the stream omits it, the app reads the existing run's diagnostics without starting another automation. Policy, authentication, billing and rate-limit rejections pause the queue. Already-started checks may finish; untouched companies are marked **skipped** and do not increment the completed counter.

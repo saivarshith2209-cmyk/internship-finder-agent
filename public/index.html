@@ -169,7 +169,7 @@ function render(){
   for(const j of r.jobs){
    const card=text('div','','job');card.append(text('span',j.status,'badge'+(j.status==='Potential match'?' good':'')),text('h3',j.title),text('p',j.location));
    const table=document.createElement('table');
-   for(const [name,value]of [['Matching skills',j.matching_skills.join(', ')],['Requirements not demonstrated',j.missing_requirements.join(', ')],['Graduation eligibility',j.graduation_eligibility],['Eligibility evidence',j.eligibility_evidence],['Start date',j.start_date],['Duration',j.duration],['Deadline',j.deadline],['Open status',j.open_status],['Evidence',j.evidence]]){const row=document.createElement('tr');row.append(text('th',name),text('td',value));table.append(row);}
+   for(const [name,value]of [['Matching skills',j.matching_skills.join(', ')],['Requirements not demonstrated',j.missing_requirements.join(', ')],['Graduation eligibility',j.graduation_eligibility],['Eligibility evidence',j.eligibility_evidence],['Published degree requirement',j.degree_requirement || 'Not stated'],['Comparison method',j.comparison_method || 'Not stated'],['Start date',j.start_date],['Duration',j.duration],['Deadline',j.deadline],['Open status',j.open_status],['Evidence',j.evidence]]){const row=document.createElement('tr');row.append(text('th',name),text('td',value));table.append(row);}
    const details=document.createElement('details');details.append(text('summary','Eligibility, schedule & evidence'));const wrap=text('div','','table-wrap');wrap.append(table);details.append(wrap);card.append(details);
    const links=text('div','','links');links.append(link('View application',j.application_url),link('Official source',j.source_url));card.append(links);section.append(card);
   }

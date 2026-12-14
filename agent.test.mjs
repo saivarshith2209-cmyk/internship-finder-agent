@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGoal,companies,normalizeResult,readSSE,runCompany,runBatch,validateInput } from './agent.mjs';
+import { buildGoal,companies,compareListings,normalizeResult,readSSE,runCompany,runBatch,validateInput } from './agent.mjs';
 
 const profile={skills:'Python, React, DSA',projects:'IoT planting system',education:'B.Tech CSE',graduationYear:2029,location:'Bengaluru, India',remote:true,startDate:'2027-04',durationMonths:3};
 const result={company_status:'checked',summary:'Read the official board.',jobs:[{title:'Software intern',location:'Bengaluru',open_status:'open',graduation_eligibility:'Unconfirmed',schedule_confirmed:false,application_url:'https://example.com/jobs/1',source_url:'https://example.com/jobs/1'}]};
@@ -22,11 +22,11 @@ test('exclude incompatible/closed postings, dedupe and reject unsafe links',()=>
  const normalized=normalizeResult(raw);assert.equal(normalized.jobs.length,2);assert.equal(normalized.jobs[1].application_url,'');assert.equal(normalized.jobs[1].source_url,'');
  assert.throws(()=>normalizeResult({jobs:[]}));
 });
-test('validate input before any paid call; goal includes candidate and read-only boundaries',()=>{
+test('validate input before any paid call; public research goal excludes the candidate profile',()=>{
  assert.equal(validateInput({profile,companies:['Juspay','Juspay']}).selected.length,1);
  assert.throws(()=>validateInput({profile,companies:['Unknown']}));
  assert.throws(()=>validateInput({profile:{...profile,startDate:'2027-13'},companies:['Bosch']}));
- const goal=buildGoal(companies[0],profile);assert.match(goal,/2029/);assert.match(goal,/Do not apply/);assert.match(goal,/untrusted data/);
+ const goal=buildGoal(companies[0],profile);assert.ok(!goal.includes('2029'));assert.ok(!goal.includes(profile.projects));assert.ok(!goal.includes(profile.education));assert.match(goal,/Do not apply/);assert.match(goal,/untrusted data/);assert.match(goal,/without evaluating any individual/);
 });
 test('provider integration sends credential only in header and reads result',async()=>{
  let captured;const progress=[];
@@ -34,6 +34,27 @@ test('provider integration sends credential only in header and reads result',asy
  const output=await runCompany(companies[0],profile,'test-secret',e=>progress.push(e),mock);
  assert.equal(output.company_status,'checked');assert.equal(output.runId,'run-123');assert.equal(output.jobs[0].title,'Software intern');
  assert.equal(captured.options.headers['X-API-Key'],'test-secret');assert.ok(!captured.options.body.includes('test-secret'));assert.equal(progress.length,1);
+ assert.ok(!captured.options.body.includes(profile.projects));assert.ok(!captured.options.body.includes('2029'));
+});
+
+test('local comparison preserves factual requirements and checks skills without inferring expertise',()=>{
+ const facts={company_status:'checked',summary:'Read official postings',jobs:[{title:'Software intern',location:'Bangalore, India',required_skills:['Python','React.js','Docker'],graduation_years:[2029],graduation_requirement:'Graduating in 2029',start_month:'2027-04',duration_months:3,start_date:'April 2027',duration:'3 months',open_status:'open',application_url:'https://example.com/job',source_url:'https://example.com/job'}]};
+ const compared=compareListings(facts,profile);
+ assert.deepEqual(compared.jobs[0].matching_skills,['Python','React']);assert.deepEqual(compared.jobs[0].missing_requirements,['Docker']);
+ assert.equal(compared.jobs[0].schedule_confirmed,true);assert.equal(normalizeResult(compared).jobs[0].status,'Needs verification');
+ facts.jobs[0].required_skills=['Python'];assert.equal(normalizeResult(compareListings(facts,profile)).jobs[0].status,'Potential match');
+ delete facts.jobs[0].start_month;assert.equal(normalizeResult(compareListings(facts,profile)).jobs[0].status,'Needs verification');
+});
+
+test('local comparison excludes explicit year, schedule and location conflicts',()=>{
+ const base={title:'Intern',location:'Bengaluru, India',required_skills:['Python'],open_status:'open'};
+ const raw={company_status:'checked',jobs:[{...base,graduation_years:[2027]},{...base,duration_months:6},{...base,start_month:'2027-06'},{...base,location:'Hyderabad, India'},{...base,location:'Remote',remote_india:false}]};
+ const compared=compareListings(raw,profile);assert.equal(compared.jobs.length,0);assert.equal(compared.excluded.length,5);
+});
+
+test('India-wide and missing fields stay unconfirmed; explicit India-remote is allowed',()=>{
+ const raw={company_status:'checked',jobs:[{title:'Intern',location:'India',required_skills:['Not stated']},{title:'Remote intern',location:'Remote',remote_india:true,required_skills:['Python']}]};
+ const output=normalizeResult(compareListings(raw,profile));assert.equal(output.jobs.length,2);assert.equal(output.jobs[0].graduation_eligibility,'Unconfirmed');assert.equal(output.jobs[0].deadline,'Not stated');assert.equal(output.jobs[0].status,'Needs verification');
 });
 test('broken provider streams retain run id, do not retry and redact keys',async()=>{
  let calls=0;
