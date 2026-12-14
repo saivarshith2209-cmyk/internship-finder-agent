@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { companies,validateInput,runCompany } from './agent.mjs';
+import { companies,validateInput,runBatch } from './agent.mjs';
 
 let active=false;
 const server=http.createServer(async(req,res)=>{
@@ -32,20 +32,8 @@ const server=http.createServer(async(req,res)=>{
   const send=event=>{if(!res.destroyed) res.write(`data: ${JSON.stringify(event)}\n\n`);};
   const heartbeat=setInterval(()=>{if(!res.destroyed) res.write(': heartbeat\n\n');},15000);
   try {
-    let index=0;
-    const results=[];
-    async function worker() {
-      while(index<input.selected.length && !res.destroyed) {
-        const company=input.selected[index++];
-        send({type:'company_started',company:company.name});
-        const result=await runCompany(company,input.profile,key,event=>send({...event,company:company.name}));
-        results.push({company:company.name,...result});
-        send({type:'company_result',company:company.name,result});
-      }
-    }
-    // TinyFish's default wallet supports two concurrent automations.
-    await Promise.all([worker(),worker()]);
-    send({type:'done',results});
+    const batch=await runBatch(input.selected,input.profile,key,send,{isDisconnected:()=>res.destroyed});
+    send({type:'done',...batch});
   } finally {clearInterval(heartbeat);active=false;res.end();}
 });
 server.requestTimeout=0;

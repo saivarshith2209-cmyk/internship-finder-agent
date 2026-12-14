@@ -42,6 +42,7 @@ Use the pilot first. No matches is a valid outcome. Do not represent unconfirmed
 - **Potential match** requires the agent to report explicit schedule support and confirmed eligibility, an open posting, and source/application links. Other candidates are **Needs verification**. Neither label guarantees an offer or eligibility.
 - Searches are capped at ten relevant roles per company; the agent must disclose additional results or incomplete coverage.
 - Blocked pages, login walls, expired listings and conflicts are reported. Failed streams are never retried automatically because the remote run may still be executing. Inspect the run link first.
+- Failed terminal events preserve the provider reason; if the stream omits it, the app reads the existing run's diagnostics without starting another automation. Policy, authentication, billing and rate-limit rejections pause the queue. Already-started checks may finish; untouched companies are marked **skipped** and do not increment the completed counter.
 - Keep the tab open. Closing it stops scheduling new companies; a browser task already started may continue remotely. The app has no cancellation or resumable history yet. Download results before reloading.
 - This server binds to your computer's loopback address. It is a local hackathon demo, not a deployed multi-user service.
 - Tests use simulated provider responses and do not spend TinyFish credits. A live app run still needs checking with **Start agent**.

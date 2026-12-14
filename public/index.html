@@ -153,7 +153,7 @@ function text(tag,value,className){const e=document.createElement(tag);e.textCon
 function link(label,url){try{const u=new URL(url);if(u.protocol!=='https:')return text('span',label+': unavailable');const a=text('a',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return text('span',label+': unavailable');}}
 function log(message,url){const el=text('div',new Date().toLocaleTimeString()+' · '+message);if(url){el.append(' ',link('View browser / run',url));} $('activity').append(el);$('activity').scrollTop=$('activity').scrollHeight;}
 function render(){
- $('checked').textContent=results.length;
+ $('checked').textContent=results.filter(r=>r.company_status!=='skipped').length;
  const jobs=results.flatMap(r=>r.jobs);
  $('matches').textContent=jobs.filter(j=>j.status==='Potential match').length;
  $('leads').textContent=jobs.filter(j=>j.status!=='Potential match').length;
@@ -162,6 +162,8 @@ function render(){
  for(const r of results){
   const section=text('article','','result');section.append(text('h3',r.company+' · '+r.company_status));
   section.append(text('p',r.summary));section.append(text('p','Checked '+new Date(r.checked_at).toLocaleString(),'hint'));
+  if(r.error_category||r.error_code)section.append(text('p',[r.error_category,r.error_code].filter(Boolean).join(' · '),'hint'));
+  if(r.help_url)section.append(link('TinyFish troubleshooting',r.help_url));
   if(r.runId)section.append(link('Inspect TinyFish run','https://agent.tinyfish.ai/runs/'+encodeURIComponent(r.runId)));
   if(!r.jobs.length)section.append(text('p',r.company_status==='checked'?'No suitable opportunities found in this check.':'No verified opportunities returned. See the limitations above.','status'));
   for(const j of r.jobs){
@@ -199,7 +201,8 @@ $('profileForm').onsubmit=async event=>{
    if(e.type==='progress')log(e.company+': '+e.message);
    if(e.type==='preview'&&e.url)log(e.company+': browser available',e.url);
    if(e.type==='company_result'){results.push({company:e.company,...e.result});render();log(e.company+': '+e.result.company_status);}
-   if(e.type==='done'){done=true;log('Research finished. Review evidence and unconfirmed fields before using results.');}
+   if(e.type==='batch_paused')log('Batch paused: '+e.message+' No further companies will be started. Already-started checks may finish.');
+   if(e.type==='done'){done=true;log(e.paused?'Batch paused after a provider rejection. Remaining companies were not searched. Inspect the failed run before trying again.':'Research finished. Review evidence and unconfirmed fields before using results.');}
   }}
   if(!done)throw new Error('Connection ended before completion. A TinyFish run may still be executing. Inspect its run before retrying.');
  }catch(error){log('Search issue: '+error.message);}

@@ -110,6 +110,16 @@ export function normalizeResult(raw) {
   }),excluded:Array.isArray(raw.excluded)?raw.excluded.filter(e=>e && typeof e==='object').map(e=>({title:asText(e.title),reason:asText(e.reason)})):[]};
 }
 
+function providerFailure(detail,fallback) {
+  const error=detail?.error ?? detail;
+  const message=typeof error==='string'?error:typeof error?.message==='string'?error.message:fallback;
+  const code=typeof error?.code==='string'?error.code:'';
+  const category=typeof error?.category==='string'?error.category:'';
+  const haltBatch=['CONTENT_POLICY_VIOLATION','INVALID_API_KEY','MISSING_API_KEY','INSUFFICIENT_CREDITS','FREE_ALLOWANCE_EXHAUSTED','RATE_LIMIT_EXCEEDED','DAILY_LIMIT_EXCEEDED'].includes(code)
+    || category==='BILLING_FAILURE' || /usage polic|content polic|policy violation|invalid.{0,12}api.{0,5}key|insufficient credits/i.test(message);
+  return Object.assign(new Error(message),{providerCode:code,providerCategory:category,helpURL:safeURL(error?.help_url),haltBatch});
+}
+
 export async function runCompany(company,profile,key,onEvent,fetcher=fetch) {
   let runId;
   try {
@@ -119,17 +129,33 @@ export async function runCompany(company,profile,key,onEvent,fetcher=fetch) {
         browser_profile:'lite',agent_config:{max_duration_seconds:300}})
     });
     if(!response.ok) {
-      const detail=(await response.text()).split(key).join('[REDACTED]').slice(0,1500);
-      throw new Error(`TinyFish HTTP ${response.status}: ${detail}`);
+      const text=(await response.text()).split(key).join('[REDACTED]').slice(0,3000);
+      let detail;try{detail=JSON.parse(text);}catch{detail=text;}
+      const failure=providerFailure(detail,`TinyFish HTTP ${response.status}`);
+      failure.message=`TinyFish HTTP ${response.status}: ${failure.message}`;
+      if([401,402,403,429].includes(response.status))failure.haltBatch=true;
+      throw failure;
     }
     for await(const event of readSSE(response.body)) {
       runId=event.run_id || event.runId || runId;
       if(event.type==='STARTED') onEvent({type:'progress',message:'Browser agent started',runId});
       if(event.type==='STREAMING_URL') onEvent({type:'preview',url:safeURL(event.streaming_url || event.streamingUrl),runId});
       if(event.type==='PROGRESS') onEvent({type:'progress',message:String(event.purpose || event.message || 'Researching career pages'),runId});
-      if(event.type==='ERROR') throw new Error(String(event.message || event.error?.message || event.error || 'Provider error'));
+      if(event.type==='ERROR') throw providerFailure(event,'TinyFish reported a provider error.');
       if(event.type==='COMPLETE') {
-        if(event.status && event.status!=='COMPLETED') throw new Error(`Run ended with status ${event.status}`);
+        if(event.status && event.status!=='COMPLETED') {
+          let detail=event.error;
+          // Inspect the existing run, never start another automation to obtain an error.
+          if(!detail && runId){
+            try{
+              const diagnostic=await fetcher(`https://agent.tinyfish.ai/v1/runs/${encodeURIComponent(runId)}?screenshots=none&html=none`,{
+                headers:{'X-API-Key':key},signal:AbortSignal.timeout(15000)
+              });
+              if(diagnostic.ok)detail=(await diagnostic.json()).error;
+            }catch{ /* Preserve the terminal status if diagnostics are unavailable. */ }
+          }
+          throw providerFailure(detail,`Run ended with status ${event.status}; TinyFish did not provide a reason. Inspect the run link.`);
+        }
         const result=normalizeResult(event.result ?? event.resultJson ?? event.result_json);
         return {...result,runId,checked_at:new Date().toISOString()};
       }
@@ -137,6 +163,35 @@ export async function runCompany(company,profile,key,onEvent,fetcher=fetch) {
     throw new Error('Stream ended without a final result. The provider run may still be executing; do not retry blindly.');
   } catch(error) {
     const message=String(error.message).split(key).join('[REDACTED]');
-    return {company_status:'error',summary:message,jobs:[],excluded:[],runId,checked_at:new Date().toISOString()};
+    return {company_status:'error',summary:message,jobs:[],excluded:[],runId,
+      error_code:error.providerCode || '',error_category:error.providerCategory || '',help_url:error.helpURL || '',
+      haltBatch:error.haltBatch===true,checked_at:new Date().toISOString()};
   }
+}
+
+export async function runBatch(selected,profile,key,onEvent,{runner=runCompany,isDisconnected=()=>false}={}) {
+  let index=0,pauseReason='';
+  const results=[];
+  async function worker(){
+    while(index<selected.length && !pauseReason && !isDisconnected()){
+      const company=selected[index++];
+      onEvent({type:'company_started',company:company.name});
+      const result=await runner(company,profile,key,event=>onEvent({...event,company:company.name}));
+      results.push({company:company.name,...result});
+      if(result.haltBatch && !pauseReason){
+        pauseReason=`${company.name}: ${result.summary}`;
+        onEvent({type:'batch_paused',message:pauseReason});
+      }
+      onEvent({type:'company_result',company:company.name,result});
+    }
+  }
+  await Promise.all([worker(),worker()]);
+  if(pauseReason){
+    for(const company of selected.slice(index)){
+      const result={company_status:'skipped',summary:'Not searched. The batch paused after a provider rejection: '+pauseReason,jobs:[],excluded:[],checked_at:new Date().toISOString()};
+      results.push({company:company.name,...result});
+      onEvent({type:'company_result',company:company.name,result});
+    }
+  }
+  return {results,paused:Boolean(pauseReason),pauseReason};
 }

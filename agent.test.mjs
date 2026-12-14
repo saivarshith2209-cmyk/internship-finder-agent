@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildGoal,companies,normalizeResult,readSSE,runCompany,validateInput } from './agent.mjs';
+import { buildGoal,companies,normalizeResult,readSSE,runCompany,runBatch,validateInput } from './agent.mjs';
 
 const profile={skills:'Python, React, DSA',projects:'IoT planting system',education:'B.Tech CSE',graduationYear:2029,location:'Bengaluru, India',remote:true,startDate:'2027-04',durationMonths:3};
 const result={company_status:'checked',summary:'Read the official board.',jobs:[{title:'Software intern',location:'Bengaluru',open_status:'open',graduation_eligibility:'Unconfirmed',schedule_confirmed:false,application_url:'https://example.com/jobs/1',source_url:'https://example.com/jobs/1'}]};
@@ -41,4 +41,36 @@ test('broken provider streams retain run id, do not retry and redact keys',async
  assert.equal(calls,1);assert.equal(output.company_status,'error');assert.equal(output.runId,'still-running');assert.match(output.summary,/may still be executing/);
  const rejected=await runCompany(companies[0],profile,'test-secret',()=>{},async()=>new Response('Invalid test-secret',{status:401}));
  assert.ok(!rejected.summary.includes('test-secret'));assert.match(rejected.summary,/REDACTED/);
+});
+
+test('FAILED completion retrieves the existing run error without retrying automation',async()=>{
+ const calls=[];
+ const mock=async(url,options)=>{
+   calls.push({url,method:options.method || 'GET'});
+   if(options.method==='POST')return new Response(stream('data: '+JSON.stringify({type:'COMPLETE',run_id:'failed-policy',status:'FAILED'})+'\n\n'));
+   return Response.json({status:'FAILED',num_of_steps:0,error:{message:"This request can't be processed because it may violate our usage policies.",category:'AGENT_FAILURE',help_url:'https://docs.tinyfish.ai/error-codes'}});
+ };
+ const output=await runCompany(companies[0],profile,'test-secret',()=>{},mock);
+ assert.equal(output.haltBatch,true);assert.equal(output.error_category,'AGENT_FAILURE');
+ assert.match(output.summary,/usage policies/);assert.equal(output.runId,'failed-policy');
+ assert.deepEqual(calls.map(c=>c.method),['POST','GET']);assert.match(calls[1].url,/\/runs\/failed-policy\?/);
+});
+
+test('inline provider reasons are preserved and site failures do not halt unrelated companies',async()=>{
+ let count=0;
+ const output=await runCompany(companies[0],profile,'test-secret',()=>{},async()=>{
+   count++;return new Response(stream('data: '+JSON.stringify({type:'COMPLETE',status:'FAILED',error:{code:'SITE_BLOCKED',message:'Career page denied access',category:'AGENT_FAILURE'}})+'\n\n'));
+ });
+ assert.equal(count,1);assert.equal(output.summary,'Career page denied access');assert.equal(output.haltBatch,false);
+});
+
+test('batch stops scheduling after a shared rejection and marks untouched companies skipped',async()=>{
+ const started=[],events=[];
+ const batch=await runBatch(companies.slice(0,5),profile,'test-secret',e=>events.push(e),{runner:async company=>{
+   started.push(company.name);
+   return {company_status:'error',summary:'Request may violate usage policies',jobs:[],excluded:[],haltBatch:true};
+ }});
+ assert.equal(started.length,2);assert.equal(batch.paused,true);
+ assert.equal(batch.results.filter(r=>r.company_status==='skipped').length,3);
+ assert.equal(events.filter(e=>e.type==='batch_paused').length,1);
 });
