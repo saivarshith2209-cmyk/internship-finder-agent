@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Internship Finder · TinyFish Agent</title>
+<link rel="stylesheet" href="/apple.css">
+</head>
+<body>
+<div class="arrival" aria-hidden="true"><span>YOUR NEXT CHAPTER<span class="arrival-dot">.</span></span></div>
+<div class="global-nav"><span>↗</span><span>Internship Finder</span><a href="#how-it-works">Discover</a><a href="#workspace">Your profile</a><a href="#workspace">Companies</a><span>Powered by TinyFish</span></div><div class="nav-shell"><nav class="topbar" aria-label="Main navigation"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">↗</span>Internship Finder</a><span class="nav-meta">Powered by TinyFish</span><div class="nav-links"><a href="#how-it-works">How it works</a><a class="nav-cta" href="#workspace">Open workspace <span aria-hidden="true">›</span></a></div></nav></div><div class="announcement">Your skills. Twenty company targets. One agent to connect the dots. <a href="#workspace">Explore your workspace ›</a></div>
+<header class="hero"><div class="hero-copy"><small class="eyebrow"><i class="dot" aria-hidden="true"></i> YOUR PERSONAL CAREER INTELLIGENCE</small><p class="hero-intro">Built for your potential.<br>Moving at your ambition.</p>
+<div class="product-scene"><h1 aria-label="Your next chapter."><span class="word-line" aria-hidden="true"><span>Next chapter.</span></span></h1>
+<div class="hero-product-card talent-card" aria-hidden="true"><span class="glass-label">THE STARTING POINT</span><div class="glass-arrow">↗</div><strong>Your potential.</strong><p>Engineering what comes next.</p><div class="glass-tags"><span>Python</span><span>React</span><span>C/C++</span></div><div class="glass-bottom"><span>CLASS OF 2029</span><span>→</span></div></div>
+<div class="hero-product-card discovery-card" aria-hidden="true"><span class="glass-label">A WORLD OF POSSIBILITY</span><div class="glass-number">20<span>company targets</span></div><div class="glass-company-list"><span>Juspay <i>↗</i></span><span>Razorpay <i>↗</i></span><span>Bosch <i>↗</i></span></div><div class="glass-bottom"><span>OFFICIAL CAREER PAGES</span><span>↗</span></div></div></div>
+<div class="hero-actions"><a class="hero-button" href="#workspace">Find your opportunity <span aria-hidden="true">↗</span></a><a class="hero-secondary" href="#how-it-works">Take a closer look<span aria-hidden="true">›</span></a></div><div class="hero-bottom"><span>Built around your skills</span><span>Grounded in real sources</span><span>Always your decision</span></div></div></header>
+<section class="stage" id="how-it-works" aria-labelledby="process-heading"><div class="stage-inner"><div class="reveal"><small>LESS SEARCHING. MORE POSSIBILITY.</small><h2 id="process-heading">The legwork.<br>Handled.</h2><p>From your first skill to your next opportunity. One thoughtful workflow.</p></div><div class="process reveal"><div class="process-item"><span>01</span><div><strong>Make it personal.</strong><p>Share your skills, projects, and availability.</p></div></div><div class="process-item"><span>02</span><div><strong>Let your agent explore.</strong><p>It navigates official career pages and checks individual postings.</p></div></div><div class="process-item"><span>03</span><div><strong>See what fits. And why.</strong><p>Review requirements, deadlines, and links—with uncertainty made clear.</p></div></div></div></div></section>
+<div class="section-bar reveal" id="workspace"><div><small>YOUR WORKSPACE</small><h2>Your ambition. Your launchpad.</h2></div><span>Start small. Explore further.</span></div>
+<main class="wrap">
+<aside><form id="profileForm" class="panel">
+<div class="launch-grid">
+<div class="identity"><div class="identity-heading"><span class="panel-kicker">01 / YOUR PROFILE</span><button type="button" id="editProfile" class="edit-button">Edit profile <span aria-hidden="true">↗</span></button></div>
+<div class="profile-monogram" aria-hidden="true">↗</div><h2>A builder.<br>Ready for what’s next.</h2><p id="profileSubtitle" class="identity-subtitle">B.Tech CSE · Class of 2029</p><div id="skillChips" class="skill-chips"></div>
+<div class="profile-facts"><div><small>BASED IN</small><strong id="summaryLocation"></strong></div><div><small>YOUR WINDOW</small><strong id="summaryDates"></strong></div></div>
+<div class="project-summary"><span class="panel-kicker">WHAT YOU’VE BUILT</span><p id="summaryProjects"></p></div></div>
+<div class="destinations"><div class="panel-kicker">02 / YOUR DESTINATIONS</div><h2>Big ideas.<br>Meet big possibilities.</h2><p class="destination-copy">Choose a focused pilot or send your agent across all 20 companies.</p><div class="buttons selection-buttons"><button id="pilot" type="button">Pilot: 3</button><button id="all" type="button">All 20</button></div><div id="selectedTargets" class="selected-targets" aria-live="polite"></div>
+<details class="target-customize"><summary>Customize companies <span aria-hidden="true">+</span></summary><div id="companies" class="companies"></div></details><p class="hint">Official career pages. Individual postings. Evidence you can inspect.</p></div>
+</div>
+<div class="command-strip"><div><strong id="launchSummary">Your next move is ready.</strong><p>Live searches use metered TinyFish automation. Your agent researches; you decide when to apply.</p><p id="keyStatus" class="status" role="status">Checking connection configuration…</p></div><button id="run" type="submit" class="primary" disabled>Start agent</button></div>
+<dialog id="profileDialog" aria-labelledby="editTitle"><div class="dialog-top"><div><span class="panel-kicker">MAKE IT YOURS</span><h2 id="editTitle">Fine-tune your profile.</h2></div><button type="button" id="closeProfile" aria-label="Close profile editor">×</button></div><div class="editor-fields">
+<label for="skills">Skills</label><textarea id="skills" rows="2" required maxlength="2000">Python, JavaScript, React, C/C++, DSA</textarea>
+<label for="projects">Projects</label><textarea id="projects" rows="3" required maxlength="2000">IoT Smart Water Planting System; AI Traffic Management System</textarea>
+<label for="education">Education</label><input id="education" value="B.Tech Computer Science and Engineering" required maxlength="2000">
+<div class="two"><div><label for="graduationYear">Graduation year</label><input id="graduationYear" type="number" min="2026" max="2040" value="2029" required></div><div><label for="durationMonths">Duration (months)</label><input id="durationMonths" type="number" min="1" max="12" value="3" required></div></div>
+<label for="location">Preferred location</label><input id="location" value="Bengaluru, India" required maxlength="2000">
+<label for="startDate">Available from</label><input id="startDate" type="month" value="2027-04" required>
+<label class="check"><input id="remote" type="checkbox" checked>Include remote roles open to India</label></div><button type="button" id="saveProfile" class="primary">Done</button></dialog>
+</form></aside>
+<section>
+<div class="stats"><div class="stat"><strong id="checked">0</strong><span>Companies completed</span></div><div class="stat"><strong id="matches">0</strong><span>Potential matches</span></div><div class="stat"><strong id="leads">0</strong><span>Needs verification</span></div></div>
+<div class="panel"><div class="panel-kicker"><span>02</span> THE EXPLORATION</div><div class="panel-head"><h2>Agent activity.</h2><span class="live"><i class="dot" aria-hidden="true"></i> Live updates</span></div><div id="activity" class="log" aria-live="polite">Ready. Choose companies, then start your agent.</div><p class="hint">Keep this tab open during the search. Company checks run two at a time. If a stream disconnects, inspect the TinyFish run before retrying.</p></div>
+<div class="panel"><div class="buttons" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Your possibilities.</h2><div class="buttons"><button id="export" disabled>Export JSON</button><button id="csv" disabled>Export CSV</button></div></div>
+<div id="results"><div class="empty"><div class="empty-symbol" aria-hidden="true">↗</div><strong>Good things start here.</strong>Start your agent to explore opportunities.<br>Every finding comes with sources and context.</div></div></div>
+</section>
+</main>
+<footer><span>Internship Finder · Powered by TinyFish</span><span>Research with clarity. Apply on your terms.</span></footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+const productScene=document.querySelector('.product-scene');
+const heroSection=document.querySelector('.hero');
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reducedMotion && window.matchMedia('(pointer: fine)').matches){
+ heroSection.addEventListener('pointermove',event=>{const rect=heroSection.getBoundingClientRect();productScene.style.setProperty('--tilt-x',((event.clientY-rect.top)/rect.height-.5)*-5+'deg');productScene.style.setProperty('--tilt-y',((event.clientX-rect.left)/rect.width-.5)*7+'deg');});
+ heroSection.addEventListener('pointerleave',()=>{productScene.style.setProperty('--tilt-x','0deg');productScene.style.setProperty('--tilt-y','0deg');});
+}
+if ('IntersectionObserver' in window && !reducedMotion) {
+ document.documentElement.classList.add('motion-ready');
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)entry.target.classList.add('visible');else if(entry.boundingClientRect.bottom<=0 || entry.boundingClientRect.top>=innerHeight)entry.target.classList.remove('visible');}},{threshold:0.08});
+ document.querySelectorAll('.panel,.stat,.section-bar,.stage .reveal').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%3)*60+'ms';observer.observe(el);});
+}
+
+// Scroll-driven reading progress and section focus, batched to one update per frame.
+const sectionLinks=[...document.querySelectorAll('.nav-links a,.global-nav a')];
+let scrollFrame=0;
+function refreshScrollMotion(){
+ scrollFrame=0;
+ const extent=document.documentElement.scrollHeight-innerHeight;
+ const progress=extent>0?Math.min(1,Math.max(0,scrollY/extent)):0;
+ document.documentElement.style.setProperty('--reading-progress',progress);
+ document.querySelector('.nav-shell').classList.toggle('scrolled',scrollY>70);
+ const active=$('workspace').getBoundingClientRect().top<innerHeight*.55?'#workspace':$('how-it-works').getBoundingClientRect().top<innerHeight*.55?'#how-it-works':null;
+ for(const link of sectionLinks){if(active && link.getAttribute('href')===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+ if(!reducedMotion){
+  const rect=heroSection.getBoundingClientRect();
+  heroSection.style.setProperty('--hero-drift',Math.min(70,Math.max(0,-rect.top*.12))+'px');
+ }
+}
+addEventListener('scroll',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(refreshScrollMotion);},{passive:true});
+addEventListener('resize',()=>{if(!scrollFrame)scrollFrame=requestAnimationFrame(refreshScrollMotion);});
+refreshScrollMotion();
+if(!reducedMotion && 'IntersectionObserver' in window){
+ const wordsObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting)entry.target.classList.add('text-visible');else if(entry.boundingClientRect.bottom<=0||entry.boundingClientRect.top>=innerHeight)entry.target.classList.remove('text-visible');}},{threshold:.25});
+ document.querySelectorAll('.stage h2,.section-bar h2,.identity h2,.destinations h2').forEach(heading=>{
+  // Preserve the readable heading for assistive technology; visual words keep their line breaks.
+  heading.setAttribute('aria-label',heading.innerText.replaceAll('\n',' '));
+  let index=0;
+  for(const node of [...heading.childNodes])if(node.nodeType===Node.TEXT_NODE){
+   const fragment=document.createDocumentFragment();
+   for(const word of node.textContent.split(/(\s+)/)){if(!word.trim()){fragment.append(document.createTextNode(word));continue;}
+    const clip=document.createElement('span');clip.className='word-clip';clip.setAttribute('aria-hidden','true');
+    const inner=document.createElement('span');inner.className='scroll-word';inner.textContent=word;inner.style.setProperty('--word-order',index++);clip.append(inner);fragment.append(clip);
+   }
+   node.replaceWith(fragment);
+  }
+  heading.classList.add('text-reveal');wordsObserver.observe(heading);
+ });
+ const detailStates=new WeakMap();
+ document.addEventListener('click',event=>{
+  const summary=event.target.closest('summary');if(!summary)return;
+  const details=summary.parentElement;if(details.tagName!=='DETAILS')return;
+  event.preventDefault();
+  const previous=detailStates.get(details);
+  const opening=previous?!previous.opening:!details.open;
+  const start=details.getBoundingClientRect().height;
+  previous?.animation.cancel();details.open=true;details.style.height='';
+  const full=details.getBoundingClientRect().height;
+  const css=getComputedStyle(details);
+  const closed=summary.getBoundingClientRect().height+parseFloat(css.paddingTop)+parseFloat(css.paddingBottom)+parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth);
+  details.style.overflow='hidden';
+  const animation=details.animate([{height:start+'px'},{height:(opening?full:closed)+'px'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'});
+  const state={opening,animation};detailStates.set(details,state);
+  animation.finished.then(()=>{if(detailStates.get(details)!==state)return;details.open=opening;details.style.height='';details.style.overflow='';detailStates.delete(details);}).catch(()=>{});
+ },false);
+ // A section's items arrive in sequence, including pills inserted after a selection change.
+ const stagger=container=>{[...container.children].forEach((el,i)=>el.style.setProperty('--item-order',Math.min(i,10)));};
+ for(const container of document.querySelectorAll('.process,.skill-chips,.selected-targets,.companies')){
+  container.classList.add('stagger-items');stagger(container);
+  new MutationObserver(()=>stagger(container)).observe(container,{childList:true});
+ }
+}
+
+let results=[],savedProfile={},running=false;
+function updateProfileSummary(){
+ $('profileSubtitle').textContent=$('education').value+' · Class of '+$('graduationYear').value;
+ $('skillChips').replaceChildren(...$('skills').value.split(',').map(s=>text('span',s.trim())).filter(s=>s.textContent));
+ $('summaryLocation').textContent=$('location').value+($('remote').checked?' + remote':'');
+ const [year,month]=$('startDate').value.split('-');
+ const date=new Date(Number(year),Number(month)-1,1);
+ $('summaryDates').textContent=date.toLocaleDateString('en',{month:'short',year:'numeric'})+' · '+$('durationMonths').value+' months';
+ $('summaryProjects').textContent=$('projects').value;
+}
+function updateTargets(){
+ const selected=[...document.querySelectorAll('input[name=company]:checked')].map(e=>e.value);
+ $('selectedTargets').replaceChildren(...selected.slice(0,6).map(name=>text('span',name,'target-pill')));
+ if(selected.length>6)$('selectedTargets').append(text('span','+'+(selected.length-6)+' more','target-pill more'));
+ if(!selected.length)$('selectedTargets').append(text('span','Choose your company targets.','hint'));
+ $('launchSummary').textContent=selected.length+' companies. One personal search.';
+ $('pilot').classList.toggle('selected',selected.length===3 && ['Juspay','Razorpay','Bosch'].every(n=>selected.includes(n)));
+ $('all').classList.toggle('selected',selected.length===20);
+}
+function finishProfile(){
+ const fields=[...$('profileDialog').querySelectorAll('input,textarea')];
+ const invalid=fields.find(e=>!e.checkValidity());if(invalid){invalid.reportValidity();return;}
+ updateProfileSummary();$('profileDialog').close();
+}
+updateProfileSummary();
+$('editProfile').onclick=()=>$('profileDialog').showModal();
+$('closeProfile').onclick=finishProfile;$('saveProfile').onclick=finishProfile;
+$('profileDialog').addEventListener('cancel',event=>{event.preventDefault();finishProfile();});
+$('profileDialog').addEventListener('click',event=>{if(event.target===$('profileDialog')){const box=event.target.getBoundingClientRect();if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)finishProfile();}});
+$('companies').addEventListener('change',updateTargets);
+
+function text(tag,value,className){const e=document.createElement(tag);e.textContent=value;if(className)e.className=className;return e;}
+function link(label,url){try{const u=new URL(url);if(u.protocol!=='https:')return text('span',label+': unavailable');const a=text('a',label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return text('span',label+': unavailable');}}
+function log(message,url){const el=text('div',new Date().toLocaleTimeString()+' · '+message);if(url){el.append(' ',link('View browser / run',url));} $('activity').append(el);$('activity').scrollTop=$('activity').scrollHeight;}
+function render(){
+ $('checked').textContent=results.length;
+ const jobs=results.flatMap(r=>r.jobs);
+ $('matches').textContent=jobs.filter(j=>j.status==='Potential match').length;
+ $('leads').textContent=jobs.filter(j=>j.status!=='Potential match').length;
+ $('export').disabled=$('csv').disabled=!results.length;
+ $('results').replaceChildren();
+ for(const r of results){
+  const section=text('article','','result');section.append(text('h3',r.company+' · '+r.company_status));
+  section.append(text('p',r.summary));section.append(text('p','Checked '+new Date(r.checked_at).toLocaleString(),'hint'));
+  if(r.runId)section.append(link('Inspect TinyFish run','https://agent.tinyfish.ai/runs/'+encodeURIComponent(r.runId)));
+  if(!r.jobs.length)section.append(text('p',r.company_status==='checked'?'No suitable opportunities found in this check.':'No verified opportunities returned. See the limitations above.','status'));
+  for(const j of r.jobs){
+   const card=text('div','','job');card.append(text('span',j.status,'badge'+(j.status==='Potential match'?' good':'')),text('h3',j.title),text('p',j.location));
+   const table=document.createElement('table');
+   for(const [name,value]of [['Matching skills',j.matching_skills.join(', ')],['Requirements not demonstrated',j.missing_requirements.join(', ')],['Graduation eligibility',j.graduation_eligibility],['Eligibility evidence',j.eligibility_evidence],['Start date',j.start_date],['Duration',j.duration],['Deadline',j.deadline],['Open status',j.open_status],['Evidence',j.evidence]]){const row=document.createElement('tr');row.append(text('th',name),text('td',value));table.append(row);}
+   const details=document.createElement('details');details.append(text('summary','Eligibility, schedule & evidence'));const wrap=text('div','','table-wrap');wrap.append(table);details.append(wrap);card.append(details);
+   const links=text('div','','links');links.append(link('View application',j.application_url),link('Official source',j.source_url));card.append(links);section.append(card);
+  }
+  if(r.excluded?.length){const d=document.createElement('details');d.append(text('summary',r.excluded.length+' excluded postings'));for(const x of r.excluded)d.append(text('p',x.title+': '+x.reason));section.append(d);}
+  $('results').append(section);
+ }
+}
+const choose=all=>{document.querySelectorAll('input[name=company]').forEach((e,i)=>e.checked=all||i<3);updateTargets();};
+$('pilot').onclick=()=>choose(false);$('all').onclick=()=>choose(true);
+try{
+ const config=await fetch('/api/config').then(r=>r.json());
+ for(const c of config.companies){const l=text('label','','check');const box=document.createElement('input');box.type='checkbox';box.name='company';box.value=c.name;l.append(box,document.createTextNode(c.name));$('companies').append(l);}choose(false);
+ $('run').disabled=!config.keyConfigured;$('keyStatus').textContent=config.keyConfigured?'API key configured on server. Click Start agent to test a live search.':'API key missing. Follow README setup, then restart the server.';
+}catch{$('keyStatus').textContent='Cannot reach the local server. Restart it and reload.';}
+$('profileForm').onsubmit=async event=>{
+ event.preventDefault();if($('profileDialog').open){finishProfile();return;}if(running)return;
+ const companies=[...document.querySelectorAll('input[name=company]:checked')].map(e=>e.value);
+ if(!companies.length){log('Select at least one company.');return;}
+ savedProfile=Object.fromEntries(['skills','projects','education','graduationYear','durationMonths','location','startDate'].map(id=>[id,$(id).value]));savedProfile.remote=$('remote').checked;
+ results=[];render();$('activity').replaceChildren();running=true;$('run').disabled=true;$('run').textContent='Agent is researching…';document.body.classList.add('is-researching');
+ $('profileForm').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=true);
+ log('Starting '+companies.length+' company checks. Live automation is metered.');
+ try{
+  const response=await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({profile:savedProfile,companies})});
+  if(!response.ok){const e=await response.json();throw new Error(e.error||'Search could not start.');}
+  let pending='',done=false;const decoder=new TextDecoder();
+  for await(const chunk of response.body){pending+=decoder.decode(chunk,{stream:true});let at;while((at=pending.indexOf('\n\n'))>=0){const record=pending.slice(0,at);pending=pending.slice(at+2);if(!record.startsWith('data: '))continue;const e=JSON.parse(record.slice(6));
+   if(e.type==='company_started')log(e.company+': opening careers page');
+   if(e.type==='progress')log(e.company+': '+e.message);
+   if(e.type==='preview'&&e.url)log(e.company+': browser available',e.url);
+   if(e.type==='company_result'){results.push({company:e.company,...e.result});render();log(e.company+': '+e.result.company_status);}
+   if(e.type==='done'){done=true;log('Research finished. Review evidence and unconfirmed fields before using results.');}
+  }}
+  if(!done)throw new Error('Connection ended before completion. A TinyFish run may still be executing. Inspect its run before retrying.');
+ }catch(error){log('Search issue: '+error.message);}
+ finally{document.body.classList.remove('is-researching');running=false;$('profileForm').querySelectorAll('input,textarea,button').forEach(e=>e.disabled=false);$('run').textContent='Start agent';}
+};
+function download(content,type,extension){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download='internship-research-'+new Date().toISOString().slice(0,10)+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('export').onclick=()=>download(JSON.stringify({profile:savedProfile,results},null,2),'application/json','.json');
+$('csv').onclick=()=>{
+ const rows=[['Company','Role','Location','Matching skills','Missing requirements','Graduation eligibility','Start date','Duration','Deadline','Application link','Source','Status','Company status','Checked at','Evidence / limitations']];
+ for(const r of results){if(!r.jobs.length)rows.push([r.company,'','','','','','','','','','','',r.company_status,r.checked_at,r.summary]);for(const j of r.jobs)rows.push([r.company,j.title,j.location,j.matching_skills.join('; '),j.missing_requirements.join('; '),j.graduation_eligibility,j.start_date,j.duration,j.deadline,j.application_url,j.source_url,j.status,r.company_status,r.checked_at,j.evidence]);}
+ const escape=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+ download(rows.map(row=>row.map(escape).join(',')).join('\r\n'),'text/csv','.csv');
+};
+</script>
+</body></html>
